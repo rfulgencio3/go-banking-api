@@ -1,0 +1,324 @@
+basePath: /
+definitions:
+  dto.AccountResponse:
+    properties:
+      balance:
+        example: 1000.5
+        type: number
+      created_at:
+        type: string
+      document:
+        example: 123.456.789-00
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      name:
+        example: João Silva
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.CreateAccountRequest:
+    properties:
+      document:
+        example: 123.456.789-00
+        type: string
+      name:
+        example: João Silva
+        type: string
+    required:
+    - document
+    - name
+    type: object
+  dto.CreateTransactionRequest:
+    properties:
+      amount:
+        example: 250
+        type: number
+      from_account_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      to_account_id:
+        example: 550e8400-e29b-41d4-a716-446655440001
+        type: string
+      type:
+        allOf:
+        - $ref: '#/definitions/entity.TransactionType'
+        example: TRANSFER
+    required:
+    - amount
+    - type
+    type: object
+  dto.TransactionResponse:
+    properties:
+      amount:
+        example: 250
+        type: number
+      created_at:
+        type: string
+      from_account_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440002
+        type: string
+      to_account_id:
+        example: 550e8400-e29b-41d4-a716-446655440001
+        type: string
+      type:
+        allOf:
+        - $ref: '#/definitions/entity.TransactionType'
+        example: TRANSFER
+    type: object
+  dto.UpdateAccountRequest:
+    properties:
+      document:
+        example: 123.456.789-00
+        type: string
+      name:
+        example: João Silva
+        type: string
+    required:
+    - document
+    - name
+    type: object
+  entity.TransactionType:
+    enum:
+    - TRANSFER
+    - DEPOSIT
+    - WITHDRAW
+    type: string
+    x-enum-varnames:
+    - TransactionTypeTransfer
+    - TransactionTypeDeposit
+    - TransactionTypeWithdraw
+  middleware.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+externalDocs:
+  description: OpenAPI
+  url: https://swagger.io/resources/open-api/
+host: localhost:8080
+info:
+  contact:
+    email: support@banking-api.com
+    name: Banking API Support
+  description: API bancária simples com operações de conta e transações financeiras.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Banking API
+  version: "1.0"
+paths:
+  /api/v1/accounts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.AccountResponse'
+            type: array
+      summary: List all accounts
+      tags:
+      - accounts
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Account data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+      summary: Create a new account
+      tags:
+      - accounts
+  /api/v1/accounts/{id}:
+    delete:
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+      summary: Delete an account
+      tags:
+      - accounts
+    get:
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+      summary: Get account by ID
+      tags:
+      - accounts
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Account data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+      summary: Update an account
+      tags:
+      - accounts
+  /api/v1/transactions:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Transaction data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTransactionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TransactionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+      summary: Create a transaction
+      tags:
+      - transactions
+  /api/v1/transactions/{id}:
+    get:
+      parameters:
+      - description: Transaction ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TransactionResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+      summary: Get transaction by ID
+      tags:
+      - transactions
+  /api/v1/transactions/account/{account_id}:
+    get:
+      parameters:
+      - description: Account ID
+        in: path
+        name: account_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.TransactionResponse'
+            type: array
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/middleware.ErrorResponse'
+      summary: List transactions by account
+      tags:
+      - transactions
+swagger: "2.0"
